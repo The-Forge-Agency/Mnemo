@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('repo_url')->nullable();
             $table->string('token', 64)->unique();
+            // Per-project data key, itself encrypted with the app key (envelope encryption)
+            $table->text('encryption_key');
             $table->timestamps();
         });
     }

@@ -11,6 +11,7 @@ use App\Mcp\Tools\SearchMemory;
 use App\Mcp\Tools\UpdateMemory;
 use App\Models\Memory;
 use App\Models\Project;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
@@ -59,6 +60,28 @@ it('encrypts memory titles and contents at rest', function () {
     expect($raw->title)->not->toContain('Secret architecture decision')
         ->and($raw->content)->not->toContain('Contenu sensible')
         ->and($memory->fresh()->title)->toBe('Secret architecture decision');
+});
+
+it('encrypts each project\'s memories with its own key, not a shared one', function () {
+    $otherProject = Project::factory()->create();
+
+    $mine = Memory::factory()->for($this->project)->create(['title' => 'Même titre', 'content' => 'Même contenu']);
+    $theirs = Memory::factory()->for($otherProject)->create(['title' => 'Même titre', 'content' => 'Même contenu']);
+
+    $rawMine = DB::table('memories')->find($mine->id);
+
+    // The other project's key cannot decrypt this project's data
+    expect(fn () => $otherProject->encrypter()->decryptString($rawMine->title))
+        ->toThrow(DecryptException::class)
+        ->and($this->project->encrypter()->decryptString($rawMine->title))->toBe('Même titre')
+        ->and($theirs->fresh()->title)->toBe('Même titre');
+});
+
+it('seals each project data key with the app key (envelope encryption)', function () {
+    $raw = DB::table('projects')->find($this->project->id);
+
+    expect($raw->encryption_key)->not->toBe($this->project->encryption_key)
+        ->and(strlen(base64_decode($this->project->encryption_key)))->toBe(32);
 });
 
 it('rejects a memory with an unknown type', function () {
