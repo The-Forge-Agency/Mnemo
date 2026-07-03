@@ -49,6 +49,17 @@ Your AI assistant starts from scratch every session. You re-explain the same arc
 
 That's it — under 30 seconds. Same URL on every machine = same memory.
 
+### Connect your AI client
+
+The onboarding shows a ready-to-copy setup for each client. In short:
+
+| Client | Setup |
+|---|---|
+| **Claude Code** | `.mcp.json` at the repo root (snippet above), or `claude mcp add --transport http mnemo <your-url>` |
+| **Cursor** | `.cursor/mcp.json` in the repo (or `~/.cursor/mcp.json` globally) with `{"mcpServers": {"mnemo": {"url": "<your-url>"}}}`, then enable it in Cursor Settings → MCP |
+| **Claude Desktop** | Settings → Connectors → *Add custom connector* → name `mnemo`, paste the URL |
+| **Any MCP agent** | Streamable HTTP transport — the URL is all you need, the project token is embedded in it (Windsurf, Zed, VS Code Copilot MCP, custom SDK agents…) |
+
 ## 🛠 Self-hosting
 
 Same codebase as the hosted version — everything is driven by environment variables ("open core" the WordPress .com / .org way).

@@ -218,21 +218,8 @@
                     Colle ça dans le <code class="rounded bg-bg-alt px-1.5 py-0.5 font-mono text-xs">.mcp.json</code> à la racine de ton repo.
                 </p>
 
-                <div class="relative mx-auto max-w-lg text-left" x-data="{ copied: false }">
-                    <button type="button"
-                        @click="navigator.clipboard.writeText(@js($project->mcpConfig())); copied = true; setTimeout(() => copied = false, 2000)"
-                        class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-bg/16 bg-bg/8 px-2.5 py-1.5 text-[11.5px] font-semibold text-bg transition hover:bg-bg/15">
-                        <span x-show="!copied" class="inline-flex items-center gap-1.5"><x-icon name="copy" class="size-[13px]" /> Copier</span>
-                        <span x-show="copied" x-cloak class="inline-flex items-center gap-1.5"><x-icon name="check" class="size-[13px]" /> Copié !</span>
-                    </button>
-                    <pre class="overflow-x-auto rounded-xl bg-ink p-4 font-mono text-[12.5px] leading-[1.8] text-code-ink">{
-  <span class="text-accent-bright">"mcpServers"</span>: {
-    <span class="text-accent-bright">"mnemo"</span>: {
-      <span class="text-accent-bright">"type"</span>: <span class="text-type-convention">"http"</span>,
-      <span class="text-accent-bright">"url"</span>: <span class="text-type-convention">"{{ $project->mcpUrl() }}"</span>
-    }
-  }
-}</pre>
+                <div class="mx-auto max-w-lg">
+                    <x-mcp-setup :project="$project" />
                 </div>
 
                 <div class="mt-6 text-sm text-ink-alt">

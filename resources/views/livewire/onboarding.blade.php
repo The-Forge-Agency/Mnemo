@@ -69,26 +69,12 @@
                     <p class="text-[13.5px] leading-normal text-ink-alt">À la racine de ton repo. Cette URL contient le token du projet — elle est unique et privée.</p>
 
                     @if ($project)
-                        <div class="relative mt-3" x-data="{ copied: false }">
-                            <button type="button"
-                                @click="navigator.clipboard.writeText(@js($project->mcpConfig())); copied = true; setTimeout(() => copied = false, 2000)"
-                                class="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-bg/16 bg-bg/8 px-2.5 py-1.5 text-[11.5px] font-semibold text-bg transition hover:bg-bg/15">
-                                <span x-show="!copied" class="inline-flex items-center gap-1.5"><x-icon name="copy" class="size-[13px]" /> Copier</span>
-                                <span x-show="copied" x-cloak class="inline-flex items-center gap-1.5"><x-icon name="check" class="size-[13px]" /> Copié !</span>
-                            </button>
-                            <pre class="overflow-x-auto rounded-xl bg-ink p-4 font-mono text-[12.5px] leading-[1.8] text-code-ink"><span class="text-ink-alt">// .mcp.json</span>
-{
-  <span class="text-accent-bright">"mcpServers"</span>: {
-    <span class="text-accent-bright">"mnemo"</span>: {
-      <span class="text-accent-bright">"type"</span>: <span class="text-type-convention">"http"</span>,
-      <span class="text-accent-bright">"url"</span>: <span class="text-type-convention">"{{ $project->mcpUrl() }}"</span>
-    }
-  }
-}</pre>
+                        <div class="mt-3">
+                            <x-mcp-setup :project="$project" />
                         </div>
                         <div class="mt-3.5 flex items-center gap-2.5 rounded-[10px] bg-bg-alt px-3.5 py-3 text-[12.5px] text-ink-alt">
                             <x-icon name="info" class="size-4 shrink-0 text-accent" />
-                            Marche pareil avec Claude Desktop et Cursor. La même URL sur tous tes ordis = la même mémoire.
+                            La même URL sur tous tes ordis = la même mémoire.
                         </div>
                     @else
                         <div class="mt-3 rounded-xl bg-ink/90 p-4 font-mono text-[12.5px] text-code-ink/50">
