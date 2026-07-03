@@ -119,6 +119,15 @@ The server exposes six tools to the AI:
 
 Memories are Markdown, tagged, and scoped to one project. The dashboard lets you do all of the above by hand too.
 
+**Signal, not noise** — the server instructs the AI to only save durable, reusable context (decisions + rationale, conventions, preferences…) and refuses duplicate titles, pointing the AI to `update_memory` instead.
+
+## 🔒 Security
+
+- **One brain per project, strictly isolated** — every MCP call is scoped by the project token; a token can never read or write another project's memories.
+- **Encrypted at rest** — memory titles and contents are encrypted in the database with the instance's `APP_KEY` (Laravel `encrypted` cast). A leaked DB dump or backup exposes no memory content. Self-hosters: back up your `APP_KEY`, without it the memories are unreadable.
+- **Revocable tokens** — 128-bit random tokens, regenerable in one click from the dashboard ("Régénérer le token") if a URL ever leaks.
+- **Never save secrets** — the server explicitly instructs the AI not to store credentials in memories. Memory is for context, not for secrets.
+
 ## 🧱 Stack
 
 [Laravel 13](https://laravel.com) · [Livewire 4](https://livewire.laravel.com) · [laravel/mcp](https://laravel.com/docs/mcp) (streamable HTTP) · [Socialite](https://laravel.com/docs/socialite) (GitHub OAuth) · [Tailwind CSS 4](https://tailwindcss.com) · SQLite/MySQL

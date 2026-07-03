@@ -130,12 +130,14 @@ class Dashboard extends Component
     public function render(): View
     {
         $memories = $this->project->memories()
-            ->when($this->search !== '', fn ($query) => $query->search($this->search))
             ->when($this->type !== '', fn ($query) => $query->where('type', $this->type))
             ->when($this->tag !== '', fn ($query) => $query->whereJsonContains('tags', $this->tag))
             ->latest()
             ->latest('id')
-            ->get();
+            ->get()
+            ->when($this->search !== '', fn ($memories) => $memories
+                ->filter(fn (Memory $memory) => $memory->matches($this->search))
+                ->values());
 
         return view('livewire.dashboard', [
             'memories' => $memories,
