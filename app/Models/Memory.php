@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Enums\MemorySource;
 use App\Enums\MemoryType;
-use Illuminate\Database\Eloquent\Builder;
+use Database\Factories\MemoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class Memory extends Model
 {
-    /** @use HasFactory<\Database\Factories\MemoryFactory> */
+    /** @use HasFactory<MemoryFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -30,6 +30,8 @@ class Memory extends Model
             'type' => MemoryType::class,
             'source' => MemorySource::class,
             'tags' => 'array',
+            'title' => 'encrypted',
+            'content' => 'encrypted',
         ];
     }
 
@@ -42,20 +44,21 @@ class Memory extends Model
     }
 
     /**
-     * Full-text-ish search on title, content and tags (SQL LIKE, per MVP brief).
-     *
-     * @param  Builder<Memory>  $query
+     * Full-text match on title, content and tags. Runs in PHP because title
+     * and content are encrypted at rest — a memory set is always scoped to
+     * one project, so the filtered collection stays small.
      */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function search(Builder $query, string $term): void
+    public function matches(string $term): bool
     {
-        $like = '%'.str_replace(['%', '_'], ['\%', '\_'], mb_strtolower($term)).'%';
+        $needle = mb_strtolower(trim($term));
 
-        $query->where(function (Builder $query) use ($like) {
-            $query->whereRaw('lower(title) like ?', [$like])
-                ->orWhereRaw('lower(content) like ?', [$like])
-                ->orWhereRaw('lower(tags) like ?', [$like]);
-        });
+        if ($needle === '') {
+            return true;
+        }
+
+        return str_contains(mb_strtolower($this->title), $needle)
+            || str_contains(mb_strtolower($this->content), $needle)
+            || collect($this->tags ?? [])->contains(fn (string $tag) => str_contains($tag, $needle));
     }
 
     /**

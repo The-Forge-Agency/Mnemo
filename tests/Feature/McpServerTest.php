@@ -11,6 +11,7 @@ use App\Mcp\Tools\SearchMemory;
 use App\Mcp\Tools\UpdateMemory;
 use App\Models\Memory;
 use App\Models\Project;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
     $this->project = Project::factory()->create(['name' => 'Sprint Factory']);
@@ -33,6 +34,31 @@ it('saves a memory scoped to the project', function () {
     expect($memory->type)->toBe(MemoryType::Decision)
         ->and($memory->source)->toBe(MemorySource::Ai)
         ->and($memory->tags)->toBe(['stripe', 'archi']);
+});
+
+it('refuses to save a duplicate title and points to update_memory', function () {
+    Memory::factory()->for($this->project)->create(['title' => 'Stripe via Payment Intents']);
+
+    MnemoServer::tool(SaveMemory::class, [
+        'type' => 'decision',
+        'title' => '  stripe via payment intents ',
+        'content' => 'Doublon.',
+    ])->assertHasErrors()->assertSee('update_memory');
+
+    expect($this->project->memories()->count())->toBe(1);
+});
+
+it('encrypts memory titles and contents at rest', function () {
+    $memory = Memory::factory()->for($this->project)->create([
+        'title' => 'Secret architecture decision',
+        'content' => 'Contenu sensible.',
+    ]);
+
+    $raw = DB::table('memories')->where('id', $memory->id)->first();
+
+    expect($raw->title)->not->toContain('Secret architecture decision')
+        ->and($raw->content)->not->toContain('Contenu sensible')
+        ->and($memory->fresh()->title)->toBe('Secret architecture decision');
 });
 
 it('rejects a memory with an unknown type', function () {
@@ -184,7 +210,9 @@ it('serves the MCP endpoint over HTTP with a valid token', function () {
         'Accept' => 'application/json, text/event-stream',
     ])->assertOk();
 
-    expect($this->project->memories()->where('title', 'Pint avant chaque commit')->exists())->toBeTrue();
+    expect($this->project->memories()->get()->contains(
+        fn (Memory $memory) => $memory->title === 'Pint avant chaque commit'
+    ))->toBeTrue();
 });
 
 it('rejects the MCP endpoint with an invalid token', function () {

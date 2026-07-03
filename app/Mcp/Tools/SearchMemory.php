@@ -4,6 +4,7 @@ namespace App\Mcp\Tools;
 
 use App\Enums\MemoryType;
 use App\Mcp\Tools\Concerns\InteractsWithProjectMemory;
+use App\Models\Memory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -30,11 +31,11 @@ class SearchMemory extends Tool
         ]);
 
         $memories = $this->project()->memories()
-            ->search($validated['query'])
             ->when($validated['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->latest('updated_at')
-            ->limit($validated['limit'] ?? 10)
-            ->get();
+            ->get()
+            ->filter(fn (Memory $memory) => $memory->matches($validated['query']))
+            ->take($validated['limit'] ?? 10);
 
         if ($memories->isEmpty()) {
             return Response::text("No memory matches \"{$validated['query']}\" in this project.");

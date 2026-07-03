@@ -24,6 +24,12 @@ How to use it well:
 - Before re-asking the user something they may have already explained, try `search_memory`.
 - If something you saved turns out to be wrong or outdated, fix it with `update_memory` or remove it with `delete_memory`.
 - Keep memories atomic: one fact per memory, typed and tagged.
+
+Save signal, not noise:
+- DO save: architecture/product decisions and their rationale, project conventions, user preferences, durable project facts, useful references, TODOs that outlive the session.
+- DO NOT save: transient session state ("I am currently editing X"), code that already lives in the repo, generic programming knowledge, step-by-step activity logs, secrets or credentials.
+- Before saving, ask yourself: "will this still be useful in a session next month, on another machine?" If not, don't save it.
+- Prefer updating an existing memory over piling up near-duplicates.
 MD)]
 class MnemoServer extends Server
 {

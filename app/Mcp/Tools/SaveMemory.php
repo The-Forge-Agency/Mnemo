@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 
 #[Name('save_memory')]
-#[Description('Save a new memory in this project\'s brain. Use it whenever a durable decision, convention, preference, fact, reference or TODO emerges. One atomic fact per memory — include the why, not just the what.')]
+#[Description('Save a new memory in this project\'s brain. Only save SIGNAL that will still matter in future sessions: decisions, conventions, preferences, durable facts, references, TODOs. Do NOT save noise: transient session state, code that already lives in the repo, generic knowledge, step-by-step logs. One atomic fact per memory — include the why, not just the what. Search first to avoid duplicates.')]
 class SaveMemory extends Tool
 {
     use InteractsWithProjectMemory;
@@ -32,6 +32,18 @@ class SaveMemory extends Tool
             'tags' => ['sometimes', 'array', 'max:10'],
             'tags.*' => ['string', 'max:50'],
         ]);
+
+        $duplicate = $this->project()->memories()
+            ->get()
+            ->first(fn (Memory $memory) => mb_strtolower(trim($memory->title)) === mb_strtolower(trim($validated['title'])));
+
+        if ($duplicate !== null) {
+            return Response::error(
+                "A memory with this title already exists — not saving a duplicate.\n\n"
+                .$this->formatMemory($duplicate)
+                ."\n\nUse update_memory (id:{$duplicate->id}) to refine it, or pick a distinct title if this is genuinely a different fact."
+            );
+        }
 
         $memory = $this->project()->memories()->create([
             'type' => $validated['type'],
