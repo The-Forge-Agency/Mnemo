@@ -62,7 +62,7 @@ The onboarding shows a ready-to-copy setup for each client. In short:
 
 ## 🛠 Self-hosting
 
-Same codebase as the hosted version — everything is driven by environment variables ("open core" the WordPress .com / .org way).
+Same codebase as the hosted instance — everything is driven by environment variables, no hidden "enterprise" fork. Your server, your data.
 
 ### Requirements
 

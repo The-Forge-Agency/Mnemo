@@ -8,7 +8,7 @@ use App\Models\User;
 it('renders the landing page without javascript errors', function () {
     visit('/')
         ->assertSee('Ton IA arrête')
-        ->assertSee('Branché en MCP')
+        ->assertSee('serveur MCP')
         ->assertSee('Open source, 100% gratuit.')
         ->assertNoJavaScriptErrors();
 });
