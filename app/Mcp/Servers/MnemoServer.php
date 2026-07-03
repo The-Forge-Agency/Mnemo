@@ -27,7 +27,8 @@ How to use it well:
 
 Save signal, not noise:
 - DO save: architecture/product decisions and their rationale, project conventions, user preferences, durable project facts, useful references, TODOs that outlive the session.
-- DO NOT save: transient session state ("I am currently editing X"), code that already lives in the repo, generic programming knowledge, step-by-step activity logs, secrets or credentials.
+- DO NOT save: transient session state ("I am currently editing X"), code that already lives in the repo, generic programming knowledge, step-by-step activity logs.
+- Secrets (API keys, tokens, credentials) MAY be saved when the user asks you to remember them: memories are encrypted at rest with a per-project key. Keep in mind they will be loaded into future AI context via get_context — when a pointer is enough ("the Stripe key lives in .env as STRIPE_SECRET"), prefer the pointer.
 - Before saving, ask yourself: "will this still be useful in a session next month, on another machine?" If not, don't save it.
 - Prefer updating an existing memory over piling up near-duplicates.
 MD)]

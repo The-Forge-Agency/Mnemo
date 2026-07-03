@@ -137,7 +137,7 @@ Memories are Markdown, tagged, and scoped to one project. The dashboard lets you
 - **One brain per project, strictly isolated** — every MCP call is scoped by the project token; a token can never read or write another project's memories.
 - **Encrypted at rest** — memory titles and contents are encrypted in the database with the instance's `APP_KEY` (Laravel `encrypted` cast). A leaked DB dump or backup exposes no memory content. Self-hosters: back up your `APP_KEY`, without it the memories are unreadable.
 - **Revocable tokens** — 128-bit random tokens, regenerable in one click from the dashboard ("Régénérer le token") if a URL ever leaks.
-- **Never save secrets** — the server explicitly instructs the AI not to store credentials in memories. Memory is for context, not for secrets.
+- **Secrets are allowed, thoughtfully** — since memories are encrypted at rest with per-project keys, you can ask the AI to remember credentials (API keys, tokens). The server still nudges it to prefer a pointer ("the key lives in `.env` as `STRIPE_SECRET`") when that's enough, because anything saved gets loaded back into future AI context.
 
 ## 🧱 Stack
 
