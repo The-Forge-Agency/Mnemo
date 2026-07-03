@@ -26,7 +26,7 @@ Your AI assistant starts from scratch every session. You re-explain the same arc
 - 🔌 **One URL = one project** — the MCP URL carries the project token. Your `.mcp.json` lives in the repo, so every one of your machines points at the same brain.
 - 🤖 **The AI manages it alone** — it saves decisions, conventions, preferences, facts, references and TODOs as they emerge, and reloads them at session start with `get_context`.
 - 🖥 **A dashboard to stay in control** — read, edit, tag and delete everything the AI remembered. You decide what it retains.
-- 💜 **Open source & 100% free** — hosted plug-and-play by us, or self-hosted from this repo. No paid plan, never a paywall on your memory. Funded by [donations](https://buymeacoffee.com/theforgeagency).
+- 💜 **Open source & 100% free** — hosted plug-and-play by us, or self-hosted from this repo. No paid plan, never a paywall on your memory. Funded by [donations](https://buymeacoffee.com/tfa.the.forge.agency).
 
 ```jsonc
 // .mcp.json — paste it, you're plugged in
@@ -140,7 +140,7 @@ php artisan test
 
 ## 🤝 Contributing & support
 
-Issues and PRs welcome. If Mnemo saves you from re-explaining your architecture one more time, you can [buy us a coffee](https://buymeacoffee.com/theforgeagency) ☕.
+Issues and PRs welcome. If Mnemo saves you from re-explaining your architecture one more time, you can [buy us a coffee](https://buymeacoffee.com/tfa.the.forge.agency) ☕.
 
 Project **#09/52** of the [52 apps challenge](https://github.com/the-forge-agency) by The Forge.
 
