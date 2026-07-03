@@ -4,6 +4,7 @@ use App\Models\Project;
 use App\Models\User;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 function fakeGitHubUser(int $id = 12345): SocialiteUser
 {
@@ -48,6 +49,17 @@ it('sends returning users with projects to the dashboard', function () {
         ->assertRedirect(route('dashboard'));
 
     expect(User::query()->count())->toBe(1);
+});
+
+it('recovers gracefully from an invalid OAuth state', function () {
+    Socialite::shouldReceive('driver->user')
+        ->andThrow(new InvalidStateException);
+
+    $this->get(route('auth.github.callback'))
+        ->assertRedirect(route('landing'));
+
+    expect(auth()->check())->toBeFalse()
+        ->and(User::query()->count())->toBe(0);
 });
 
 it('logs out', function () {

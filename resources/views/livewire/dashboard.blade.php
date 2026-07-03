@@ -113,7 +113,7 @@
             <div class="mt-5 mb-4 flex flex-wrap items-center gap-2.5">
                 <label class="flex min-w-full flex-1 items-center gap-2 rounded-[10px] border border-line bg-bg px-3 py-2.5 transition focus-within:border-accent sm:min-w-64">
                     <x-icon name="search" class="size-4 shrink-0 text-ink-alt" />
-                    <input type="search" wire:model.live.debounce.300ms="search" placeholder="Rechercher dans la mémoire du projet…"
+                    <input type="search" id="memory-search" wire:model.live.debounce.300ms="search" placeholder="Rechercher dans la mémoire du projet…"
                         class="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-alt/70">
                 </label>
                 <div class="flex flex-wrap gap-1.5">
