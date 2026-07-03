@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MemorySource;
 use App\Enums\MemoryType;
 use Database\Factories\MemoryFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,15 +25,104 @@ class Memory extends Model
         'source',
     ];
 
+    /**
+     * Attributes encrypted at rest with the project's own key.
+     *
+     * @var list<string>
+     */
+    protected const array ENCRYPTED = ['title', 'content'];
+
     protected function casts(): array
     {
         return [
             'type' => MemoryType::class,
             'source' => MemorySource::class,
             'tags' => 'array',
-            'title' => 'encrypted',
-            'content' => 'encrypted',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Memory $memory) {
+            $memory->decryptAttributes();
+
+            $encrypter = $memory->project->encrypter();
+
+            foreach (self::ENCRYPTED as $key) {
+                if (isset($memory->attributes[$key])) {
+                    $memory->attributes[$key] = $encrypter->encryptString($memory->attributes[$key]);
+                }
+            }
+        });
+
+        static::saved(function (Memory $memory) {
+            $memory->decryptAttributes();
+        });
+    }
+
+    /**
+     * Swap ciphertext back to plaintext in the model's attributes, using the
+     * owning project's key. No-op when the attributes are already plaintext.
+     */
+    public function decryptAttributes(): void
+    {
+        $decrypted = [];
+
+        foreach (self::ENCRYPTED as $key) {
+            $value = $this->attributes[$key] ?? null;
+
+            if (is_string($value) && $this->looksEncrypted($value)) {
+                $this->attributes[$key] = $this->project->encrypter()->decryptString($value);
+                $decrypted[] = $key;
+            }
+        }
+
+        if ($decrypted !== []) {
+            $this->syncOriginalAttributes($decrypted);
+        }
+    }
+
+    /**
+     * A Laravel encrypter payload is base64-encoded JSON with iv/value/mac
+     * keys — plaintext memories can never collide with that shape.
+     */
+    protected function looksEncrypted(string $value): bool
+    {
+        $decoded = base64_decode($value, strict: true);
+
+        if ($decoded === false) {
+            return false;
+        }
+
+        $payload = json_decode($decoded, true);
+
+        return is_array($payload) && isset($payload['iv'], $payload['value'], $payload['mac']);
+    }
+
+    protected function title(): Attribute
+    {
+        return $this->encryptedAtRest('title');
+    }
+
+    protected function content(): Attribute
+    {
+        return $this->encryptedAtRest('content');
+    }
+
+    protected function encryptedAtRest(string $key): Attribute
+    {
+        return Attribute::make(
+            get: function () use ($key) {
+                $this->decryptAttributes();
+
+                return $this->attributes[$key] ?? null;
+            },
+            set: function (?string $value) {
+                $this->decryptAttributes();
+
+                return $value;
+            },
+        );
     }
 
     /**
