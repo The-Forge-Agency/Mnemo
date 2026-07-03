@@ -14,7 +14,6 @@
             <a href="#how" class="hidden transition-colors hover:text-ink sm:block">Comment ça marche</a>
             <a href="{{ route('dashboard') }}" class="hidden transition-colors hover:text-ink sm:block">Dashboard</a>
             <a href="{{ config('mnemo.github_repo_url') }}" target="_blank" rel="noopener" class="transition-colors hover:text-ink">GitHub</a>
-            <span class="rounded-full border border-line px-3 py-1 text-[13px]">#09/52</span>
         </div>
     </nav>
 
