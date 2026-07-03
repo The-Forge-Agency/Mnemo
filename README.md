@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/logo.svg" width="90" alt="Mnemo logo">
 </p>
 
-## About Laravel
+<h1 align="center">Mnemo</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <b>La mémoire de ton IA. Un cerveau par projet, accessible partout.</b><br>
+  <i>Persistent memory for your AI assistant, plugged in via MCP.</i>
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<p align="center">
+  <a href="#-quick-start-hosted">Quick start</a> ·
+  <a href="#-self-hosting">Self-hosting</a> ·
+  <a href="#-mcp-tools">MCP tools</a> ·
+  <a href="#-stack">Stack</a>
+</p>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+Your AI assistant starts from scratch every session. You re-explain the same architecture decisions, the same code conventions, the same project context — ten times. And when you switch computers during the day, your local memory (`CLAUDE.md`, scattered notes) doesn't follow.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Mnemo fixes that.** It gives your AI a persistent memory, plugged into your editor (Claude Code, Claude Desktop, Cursor, any MCP client) through a simple MCP server:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- 🧠 **One brain per project** — memory is isolated per git repo, zero context leaking between projects.
+- 🔌 **One URL = one project** — the MCP URL carries the project token. Your `.mcp.json` lives in the repo, so every one of your machines points at the same brain.
+- 🤖 **The AI manages it alone** — it saves decisions, conventions, preferences, facts, references and TODOs as they emerge, and reloads them at session start with `get_context`.
+- 🖥 **A dashboard to stay in control** — read, edit, tag and delete everything the AI remembered. You decide what it retains.
+- 💜 **Open source & 100% free** — hosted plug-and-play by us, or self-hosted from this repo. No paid plan, never a paywall on your memory. Funded by [donations](https://buymeacoffee.com/theforgeagency).
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```jsonc
+// .mcp.json — paste it, you're plugged in
+{
+  "mcpServers": {
+    "mnemo": {
+      "type": "http",
+      "url": "https://your-mnemo-instance.test/mcp/prj_xxxxxxxxxxxxxxxx"
+    }
+  }
+}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 🚀 Quick start (hosted)
 
-## Contributing
+1. **Sign in with GitHub** on the hosted instance.
+2. **Create a project** — name it, optionally link the git repo.
+3. **Copy the `.mcp.json` config** (one click) to the root of your repo.
+4. Talk to your AI, normally. It saves and recalls the project context by itself.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+That's it — under 30 seconds. Same URL on every machine = same memory.
 
-## Code of Conduct
+## 🛠 Self-hosting
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Same codebase as the hosted version — everything is driven by environment variables ("open core" the WordPress .com / .org way).
 
-## Security Vulnerabilities
+### Requirements
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- PHP **8.3+** with the `sqlite3` extension
+- [Composer](https://getcomposer.org)
+- Node.js **20+** (build only)
 
-## License
+### Install
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+git clone https://github.com/the-forge-agency/mnemo.git
+cd mnemo
+composer run setup
+```
+
+`composer run setup` installs dependencies, creates `.env`, generates the app key, creates the SQLite database, runs migrations and builds the assets.
+
+### Configure GitHub OAuth (dashboard login)
+
+The dashboard authenticates through GitHub. [Create an OAuth app](https://github.com/settings/developers) with:
+
+| Field | Value |
+|---|---|
+| Homepage URL | `http://localhost:8000` |
+| Authorization callback URL | `http://localhost:8000/auth/github/callback` |
+
+Then fill in your `.env`:
+
+```dotenv
+APP_URL=http://localhost:8000
+GITHUB_CLIENT_ID=your-client-id
+GITHUB_CLIENT_SECRET=your-client-secret
+```
+
+### Run
+
+```bash
+php artisan serve
+```
+
+Open [http://localhost:8000](http://localhost:8000), sign in with GitHub, create your first brain. For local development with hot reload, use `composer run dev` instead.
+
+> [!NOTE]
+> The MCP endpoint (`/mcp/{project-token}`) is authenticated by the per-project token in the URL — no extra setup needed. Point your editor's `.mcp.json` at your own instance and you're done.
+
+### Production notes
+
+- Works on any PHP host ([Laravel Forge](https://forge.laravel.com), [Laravel Cloud](https://cloud.laravel.com), a VPS…).
+- SQLite is perfect for a solo instance; set the usual `DB_*` variables to use MySQL instead.
+- Set `APP_ENV=production`, `APP_DEBUG=false`, and point `APP_URL` at your domain (it's used to generate the MCP URLs).
+- Optional UI links: `MNEMO_GITHUB_REPO_URL`, `MNEMO_COFFEE_URL`.
+
+## 🧰 MCP tools
+
+The server exposes six tools to the AI:
+
+| Tool | What it does |
+|---|---|
+| `get_context` | Everything the project brain knows, in one call. Meant for session start. |
+| `save_memory` | Save a typed memory (`decision`, `convention`, `preference`, `todo`, `reference`, `fact`) with tags. |
+| `search_memory` | Full-text search across titles, contents and tags. |
+| `list_memories` | List memories, filterable by type or tag. |
+| `update_memory` | Fix or update an existing memory. |
+| `delete_memory` | Forget a memory for good. |
+
+Memories are Markdown, tagged, and scoped to one project. The dashboard lets you do all of the above by hand too.
+
+## 🧱 Stack
+
+[Laravel 13](https://laravel.com) · [Livewire 4](https://livewire.laravel.com) · [laravel/mcp](https://laravel.com/docs/mcp) (streamable HTTP) · [Socialite](https://laravel.com/docs/socialite) (GitHub OAuth) · [Tailwind CSS 4](https://tailwindcss.com) · SQLite/MySQL
+
+## ✅ Tests
+
+```bash
+php artisan test
+```
+
+## 🤝 Contributing & support
+
+Issues and PRs welcome. If Mnemo saves you from re-explaining your architecture one more time, you can [buy us a coffee](https://buymeacoffee.com/theforgeagency) ☕.
+
+Project **#09/52** of the [52 apps challenge](https://github.com/the-forge-agency) by The Forge.
+
+## 📄 License
+
+Open-sourced under the [MIT license](LICENSE).
