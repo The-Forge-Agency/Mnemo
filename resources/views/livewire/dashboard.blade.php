@@ -1,4 +1,4 @@
-<div x-data="{ sidebarOpen: false }" class="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
+<div x-data="{ sidebarOpen: false, mcpModal: false }" class="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
 
     {{-- Backdrop mobile --}}
     <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
@@ -75,14 +75,10 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
-                <div x-data="{ copied: false }">
-                    <button type="button"
-                        @click="navigator.clipboard.writeText(@js($project->mcpConfig())); copied = true; setTimeout(() => copied = false, 2000)"
-                        class="inline-flex items-center gap-2 rounded-[10px] bg-ink px-3.5 py-2.5 text-[13px] font-semibold text-bg transition hover:bg-ink/85">
-                        <span x-show="!copied" class="inline-flex items-center gap-2"><x-icon name="copy" class="size-[15px]" /><span class="hidden sm:inline">Copier la config MCP</span><span class="sm:hidden">Config</span></span>
-                        <span x-show="copied" x-cloak class="inline-flex items-center gap-2"><x-icon name="check" class="size-[15px]" /><span class="hidden sm:inline">Copiée !</span><span class="sm:hidden">OK</span></span>
-                    </button>
-                </div>
+                <button type="button" @click="mcpModal = true"
+                    class="inline-flex items-center gap-2 rounded-[10px] bg-ink px-3.5 py-2.5 text-[13px] font-semibold text-bg transition hover:bg-ink/85">
+                    <x-icon name="copy" class="size-[15px]" /><span class="hidden sm:inline">Brancher mon IA</span><span class="sm:hidden">Config</span>
+                </button>
 
                 <div x-data="{ open: false }" class="relative">
                     <button type="button" @click="open = !open"
@@ -91,6 +87,16 @@
                     </button>
                     <div x-show="open" x-cloak @click.outside="open = false" x-transition.origin.top.right
                         class="absolute right-0 z-20 mt-1.5 w-56 rounded-xl border border-line bg-bg p-1.5 shadow-soft">
+                        <button type="button" @click="open = false" wire:click="openProjectForm"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-ink transition-colors hover:bg-bg-alt">
+                            <x-icon name="edit" class="size-4 text-ink-alt" />
+                            Renommer le projet
+                        </button>
+                        <a href="{{ route('projects.export', $project) }}" @click="open = false"
+                            class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-ink transition-colors hover:bg-bg-alt">
+                            <x-icon name="board" class="size-4 text-ink-alt" />
+                            Exporter la mémoire (.md)
+                        </a>
                         <button type="button" @click="open = false" wire:click="regenerateToken"
                             wire:confirm="Régénérer le token ? L'ancienne URL MCP arrêtera de fonctionner, il faudra recoller la config dans tes repos."
                             class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-ink transition-colors hover:bg-bg-alt">
@@ -228,6 +234,63 @@
                         créer un premier souvenir
                     </button>
                 </div>
+            </div>
+        @endif
+
+        {{-- Modal « Brancher mon IA » : instructions par client --}}
+        <div x-show="mcpModal" x-cloak class="fixed inset-0 z-50 flex items-end justify-center sm:items-center" @keydown.escape.window="mcpModal = false">
+            <div class="absolute inset-0 bg-ink/40" @click="mcpModal = false"></div>
+            <div class="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[20px] border border-line bg-bg p-6 shadow-window sm:m-4 sm:rounded-[20px]">
+                <div class="mb-1 flex items-center justify-between">
+                    <h2 class="font-display text-lg font-semibold">Brancher ton IA</h2>
+                    <button type="button" @click="mcpModal = false" class="p-1 text-ink-alt transition hover:text-ink" aria-label="Fermer">
+                        <x-icon name="x" class="size-5" />
+                    </button>
+                </div>
+                <p class="mb-4 text-[13px] text-ink-alt">Choisis ton client — la même URL partout = la même mémoire.</p>
+                <x-mcp-setup :project="$project" />
+            </div>
+        </div>
+
+        {{-- Modal renommage du projet --}}
+        @if ($showProjectForm)
+            <div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center" @keydown.escape.window="$wire.showProjectForm = false">
+                <div class="absolute inset-0 bg-ink/40" wire:click="$set('showProjectForm', false)"></div>
+                <form wire:submit="saveProject"
+                    class="relative w-full max-w-md rounded-t-[20px] border border-line bg-bg p-6 shadow-window sm:m-4 sm:rounded-[20px]">
+                    <div class="mb-5 flex items-center justify-between">
+                        <h2 class="font-display text-lg font-semibold">Renommer le projet</h2>
+                        <button type="button" wire:click="$set('showProjectForm', false)" class="p-1 text-ink-alt transition hover:text-ink" aria-label="Fermer">
+                            <x-icon name="x" class="size-5" />
+                        </button>
+                    </div>
+                    <div class="mb-4">
+                        <label for="projectName" class="mb-1.5 block text-xs font-medium text-ink-alt">Nom du projet</label>
+                        <input id="projectName" type="text" wire:model="projectName"
+                            class="w-full rounded-[10px] border border-line bg-bg px-3.5 py-2.5 text-sm text-ink transition outline-none focus:border-accent">
+                        @error('projectName')
+                            <p class="mt-1.5 text-xs text-type-todo">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-6">
+                        <label for="projectRepoUrl" class="mb-1.5 block text-xs font-medium text-ink-alt">Repo git (optionnel)</label>
+                        <input id="projectRepoUrl" type="text" wire:model="projectRepoUrl"
+                            class="w-full rounded-[10px] border border-line bg-bg px-3.5 py-2.5 font-mono text-[13px] text-ink transition outline-none focus:border-accent">
+                        @error('projectRepoUrl')
+                            <p class="mt-1.5 text-xs text-type-todo">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="flex justify-end gap-2.5">
+                        <button type="button" wire:click="$set('showProjectForm', false)"
+                            class="rounded-xl border border-line px-4 py-2.5 text-[13px] font-semibold text-ink transition hover:bg-bg-alt">
+                            Annuler
+                        </button>
+                        <button type="submit"
+                            class="rounded-xl bg-accent px-5 py-2.5 text-[13px] font-semibold text-bg transition hover:bg-accent/90">
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
             </div>
         @endif
 

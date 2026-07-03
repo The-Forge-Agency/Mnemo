@@ -22,7 +22,7 @@ it('shows the project dashboard with its memories', function () {
         ->assertOk()
         ->assertSee('Sprint Factory')
         ->assertSee('Paiements via Stripe Payment Intents')
-        ->assertSee('Copier la config MCP');
+        ->assertSee('Brancher mon IA');
 });
 
 it('blocks access to another user\'s project', function () {
@@ -138,6 +138,47 @@ it('deletes the project and its memories', function () {
 
     expect(Project::query()->count())->toBe(0)
         ->and(Memory::query()->count())->toBe(0);
+});
+
+it('renames the project from the dashboard', function () {
+    Livewire::actingAs($this->user)
+        ->test(Dashboard::class, ['project' => $this->project])
+        ->call('openProjectForm')
+        ->assertSet('projectName', 'Sprint Factory')
+        ->set('projectName', 'Sprint Factory V2')
+        ->set('projectRepoUrl', 'github.com/tfa/v2')
+        ->call('saveProject')
+        ->assertHasNoErrors();
+
+    $this->project->refresh();
+
+    expect($this->project->name)->toBe('Sprint Factory V2')
+        ->and($this->project->repo_url)->toBe('github.com/tfa/v2');
+});
+
+it('exports the project memory as markdown', function () {
+    Memory::factory()->for($this->project)->type(MemoryType::Decision)->create([
+        'title' => 'Stripe Payment Intents',
+        'content' => 'Pas de Checkout.',
+        'tags' => ['stripe'],
+    ]);
+
+    $response = $this->actingAs($this->user)
+        ->get(route('projects.export', $this->project))
+        ->assertOk()
+        ->assertHeader('Content-Disposition', 'attachment; filename="mnemo-sprint-factory.md"');
+
+    expect($response->getContent())
+        ->toContain('# Mémoire Mnemo — Sprint Factory')
+        ->toContain('## Décisions')
+        ->toContain('Stripe Payment Intents')
+        ->toContain('#stripe');
+});
+
+it('blocks exporting another user\'s project', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('projects.export', $this->project))
+        ->assertForbidden();
 });
 
 it('renders markdown content safely', function () {

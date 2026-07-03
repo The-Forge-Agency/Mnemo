@@ -111,6 +111,41 @@ class Dashboard extends Component
         $this->project->memories()->findOrFail($memoryId)->delete();
     }
 
+    public bool $showProjectForm = false;
+
+    public string $projectName = '';
+
+    public string $projectRepoUrl = '';
+
+    public function openProjectForm(): void
+    {
+        $this->authorize('update', $this->project);
+
+        $this->resetValidation();
+        $this->projectName = $this->project->name;
+        $this->projectRepoUrl = $this->project->repo_url ?? '';
+        $this->showProjectForm = true;
+    }
+
+    public function saveProject(): void
+    {
+        $this->authorize('update', $this->project);
+
+        $validated = $this->validate([
+            'projectName' => ['required', 'string', 'max:100'],
+            'projectRepoUrl' => ['nullable', 'string', 'max:255'],
+        ], [
+            'projectName.required' => 'Un projet a besoin d\'un nom.',
+        ]);
+
+        $this->project->update([
+            'name' => $validated['projectName'],
+            'repo_url' => $validated['projectRepoUrl'] !== '' ? $validated['projectRepoUrl'] : null,
+        ]);
+
+        $this->showProjectForm = false;
+    }
+
     public function regenerateToken(): void
     {
         $this->authorize('update', $this->project);

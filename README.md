@@ -128,7 +128,18 @@ The server exposes six tools to the AI:
 | `update_memory` | Fix or update an existing memory. |
 | `delete_memory` | Forget a memory for good. |
 
-Memories are Markdown, tagged, and scoped to one project. The dashboard lets you do all of the above by hand too.
+Memories are Markdown, tagged, and scoped to one project. The dashboard lets you do all of the above by hand too, and can export a project's full memory as a portable Markdown file.
+
+### Slash commands (MCP prompts)
+
+The server also ships four prompts — in Claude Code they show up as slash commands (`/mnemo:*`), other clients expose them in their prompt picker:
+
+| Prompt | What it does |
+|---|---|
+| `init` | Bootstrap a fresh brain: the AI explores the repo and seeds the memory (stack, conventions, decisions, references). |
+| `load` | Start-of-session: load the whole context and apply conventions & preferences. |
+| `remember <fact>` | Save one fact, properly typed, tagged and deduplicated. |
+| `recap` | End-of-session: persist the durable decisions and facts that emerged in the conversation. |
 
 **Signal, not noise** — the server instructs the AI to only save durable, reusable context (decisions + rationale, conventions, preferences…) and refuses duplicate titles, pointing the AI to `update_memory` instead.
 
