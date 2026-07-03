@@ -32,6 +32,10 @@
     body {
         @apply bg-bg font-sans text-ink antialiased;
     }
+
+    [x-cloak] {
+        display: none !important;
+    }
 }
 
 @utility border-line {
