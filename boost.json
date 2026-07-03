@@ -10,6 +10,9 @@
     "sail": false,
     "skills": [
         "laravel-best-practices",
+        "mcp-development",
+        "socialite-development",
+        "livewire-development",
         "pest-testing",
         "tailwindcss-development"
     ]
