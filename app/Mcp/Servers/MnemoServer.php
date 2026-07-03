@@ -2,6 +2,10 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Prompts\InitBrain;
+use App\Mcp\Prompts\LoadContext;
+use App\Mcp\Prompts\Recap;
+use App\Mcp\Prompts\Remember;
 use App\Mcp\Tools\DeleteMemory;
 use App\Mcp\Tools\GetContext;
 use App\Mcp\Tools\ListMemories;
@@ -48,6 +52,9 @@ class MnemoServer extends Server
     ];
 
     protected array $prompts = [
-        //
+        InitBrain::class,
+        LoadContext::class,
+        Remember::class,
+        Recap::class,
     ];
 }
